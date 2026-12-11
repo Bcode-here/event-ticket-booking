@@ -9,8 +9,13 @@ app.use(express.json());
 app.post("/api/auth/register", async (req, res) => {
     const { email, password } = req.body ?? {};
 
-    if (!email) {
-        res.status(400).json({ error: "Email is required" });
+    if (!email || !password) {
+        res.status(400).json({ error: "Email and password are required" });
+        return;
+    }
+
+    if (await prisma.user.findUnique({ where: { email } })) {
+        res.status(409).json({ error: "Email is already registered" });
         return;
     }
 
