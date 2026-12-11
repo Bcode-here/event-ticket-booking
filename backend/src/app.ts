@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import express from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db.js";
+import { eventSchema } from "./eventSchema.js";
 
 export const app = express();
 
@@ -45,15 +46,16 @@ app.post("/api/auth/login", async (req, res) => {
     res.json({ token });
 });
 app.post("/api/events", requireAuth, requireAdmin, async (req, res) => {
-    const { code, name, venue, category, startsAt, ticketPrice, seatsAvailable } = req.body;
+    const result = eventSchema.safeParse(req.body);
+    if (!result.success) {
+        res.status(400).json({ error: "Invalid event details" });
+        return;
+    }
 
-    if (await prisma.event.findUnique({ where: { code } })) {
+    if (await prisma.event.findUnique({ where: { code: result.data.code } })) {
         res.status(409).json({ error: "Event code already exists" });
         return;
     }
 
-    const event = await prisma.event.create({
-        data: { code, name, venue, category, startsAt: new Date(startsAt), ticketPrice, seatsAvailable },
-    });
-    res.status(201).json(event);
+    res.status(201).json(await prisma.event.create({ data: result.data }));
 });
