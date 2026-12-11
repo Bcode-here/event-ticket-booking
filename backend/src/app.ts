@@ -4,6 +4,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db.js";
 import { eventSchema } from "./eventSchema.js";
+import { findUpcomingEvents, searchSchema } from "./searchEvents.js";
 
 export const app = express();
 
@@ -58,4 +59,16 @@ app.post("/api/events", requireAuth, requireAdmin, async (req, res) => {
     }
 
     res.status(201).json(await prisma.event.create({ data: result.data }));
+});
+app.get("/api/events", requireAuth, async (_req, res) => {
+    res.json(await findUpcomingEvents());
+});
+
+app.get("/api/events/search", requireAuth, async (req, res) => {
+    const result = searchSchema.safeParse(req.query);
+    if (!result.success) {
+        res.status(400).json({ error: "Invalid search filters" });
+        return;
+    }
+    res.json(await findUpcomingEvents(result.data));
 });
