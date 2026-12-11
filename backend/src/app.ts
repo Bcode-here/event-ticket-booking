@@ -1,3 +1,4 @@
+import { bookingRoutes } from "./bookings.js";
 import { requireAuth, requireAdmin } from "./auth.js";
 import jwt from "jsonwebtoken";
 import express from "express";
@@ -101,3 +102,4 @@ app.delete("/api/events/:id", requireAuth, requireAdmin, async (req, res) => {
     }
     res.status(204).end();
 });
+app.use(bookingRoutes);
