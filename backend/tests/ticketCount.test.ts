@@ -8,4 +8,7 @@ describe("ticket count", () => {
     it("rejects a fraction of a ticket", () => {
         expect(isValidTicketCount(1.5, 10)).toBe(false);
     });
+    it("rejects more tickets than seats available", () => {
+        expect(isValidTicketCount(11, 10)).toBe(false);
+    });
 });
