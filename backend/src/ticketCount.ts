@@ -1,3 +1,3 @@
 export function isValidTicketCount(tickets: number, seatsAvailable: number): boolean {
-    return tickets >= 1;
+    return Number.isInteger(tickets) && tickets >= 1;
 }
