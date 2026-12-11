@@ -58,3 +58,48 @@ bookingRoutes.post("/api/events/:id/add-seats", requireAuth, requireAdmin, async
     }
     res.json(await prisma.event.findUnique({ where }));
 });
+bookingRoutes.get("/api/bookings/me", requireAuth, async (_req, res) => {
+    res.json(await prisma.booking.findMany({
+        where: { userId: res.locals.user.userId },
+        include: { event: true },
+        orderBy: { bookedAt: "desc" },
+    }));
+});
+
+bookingRoutes.post("/api/bookings/:id/cancel", requireAuth, async (req, res) => {
+    const id = Number(req.params.id) || 0;
+    const booking = await prisma.booking.findUnique({ where: { id }, include: { event: true } });
+
+    if (!booking) {
+        res.status(404).json({ error: "Booking not found" });
+        return;
+    }
+    if (booking.userId !== res.locals.user.userId) {
+        res.status(403).json({ error: "This is not your booking" });
+        return;
+    }
+    if (booking.event.startsAt <= new Date()) {
+        res.status(400).json({ error: "This event has already started" });
+        return;
+    }
+
+    const cancelled = await prisma.$transaction(async (tx) => {
+        // Only a confirmed booking can change, so seats are returned once
+        const { count } = await tx.booking.updateMany({
+            where: { id, status: "confirmed" },
+            data: { status: "cancelled" },
+        });
+        if (count === 0) return false;
+        await tx.event.update({
+            where: { id: booking.eventId },
+            data: { seatsAvailable: { increment: booking.tickets } },
+        });
+        return true;
+    });
+
+    if (!cancelled) {
+        res.status(400).json({ error: "Booking is already cancelled" });
+        return;
+    }
+    res.json({ id, status: "cancelled" });
+});
