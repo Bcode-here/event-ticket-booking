@@ -1,3 +1,4 @@
+import { requireAuth, requireAdmin } from "./auth.js";
 import jwt from "jsonwebtoken";
 import express from "express";
 import bcrypt from "bcryptjs";
@@ -42,4 +43,17 @@ app.post("/api/auth/login", async (req, res) => {
         { expiresIn: "1h" },
     );
     res.json({ token });
+});
+app.post("/api/events", requireAuth, requireAdmin, async (req, res) => {
+    const { code, name, venue, category, startsAt, ticketPrice, seatsAvailable } = req.body;
+
+    if (await prisma.event.findUnique({ where: { code } })) {
+        res.status(409).json({ error: "Event code already exists" });
+        return;
+    }
+
+    const event = await prisma.event.create({
+        data: { code, name, venue, category, startsAt: new Date(startsAt), ticketPrice, seatsAvailable },
+    });
+    res.status(201).json(event);
 });
