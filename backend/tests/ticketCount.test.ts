@@ -5,4 +5,7 @@ describe("ticket count", () => {
     it("rejects zero tickets", () => {
         expect(isValidTicketCount(0, 10)).toBe(false);
     });
+    it("rejects a fraction of a ticket", () => {
+        expect(isValidTicketCount(1.5, 10)).toBe(false);
+    });
 });
