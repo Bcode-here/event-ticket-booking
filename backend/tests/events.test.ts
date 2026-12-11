@@ -40,3 +40,14 @@ describe("POST /api/events", () => {
         expect((await addEvent("admin")).status).toBe(409);
     });
 });
+describe("event validation", () => {
+    it.each([{ ticketPrice: -5 }, { code: undefined }])("rejects %o", async (bad) => {
+        const token = jwt.sign({ userId: 1, role: "admin" }, process.env.JWT_SECRET!);
+        const response = await request(app)
+            .post("/api/events")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ ...event, code: "BAD1", ...bad });
+
+        expect(response.status).toBe(400);
+    });
+});
