@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import express from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db.js";
@@ -25,4 +26,20 @@ app.post("/api/auth/register", async (req, res) => {
     });
 
     res.status(201).json({ id: user.id, email: user.email });
+});
+app.post("/api/auth/login", async (req, res) => {
+    const { email, password } = req.body ?? {};
+    const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
+
+    if (!user || !password || !(await bcrypt.compare(password, user.password))) {
+        res.status(401).json({ error: "Invalid email or password" });
+        return;
+    }
+
+    const token = jwt.sign(
+        { userId: user.id, role: user.role },
+        process.env.JWT_SECRET!,
+        { expiresIn: "1h" },
+    );
+    res.json({ token });
 });
