@@ -72,3 +72,32 @@ app.get("/api/events/search", requireAuth, async (req, res) => {
     }
     res.json(await findUpcomingEvents(result.data));
 });
+app.put("/api/events/:id", requireAuth, requireAdmin, async (req, res) => {
+    const id = Number(req.params.id) || 0;
+    const result = eventSchema.safeParse(req.body);
+    if (!result.success) {
+        res.status(400).json({ error: "Invalid event details" });
+        return;
+    }
+    if (!(await prisma.event.findUnique({ where: { id } }))) {
+        res.status(404).json({ error: "Event not found" });
+        return;
+    }
+    const sameCode = await prisma.event.findUnique({ where: { code: result.data.code } });
+    if (sameCode && sameCode.id !== id) {
+        res.status(409).json({ error: "Event code already exists" });
+        return;
+    }
+    res.json(await prisma.event.update({ where: { id }, data: result.data }));
+});
+
+app.delete("/api/events/:id", requireAuth, requireAdmin, async (req, res) => {
+    const { count } = await prisma.event.deleteMany({
+        where: { id: Number(req.params.id) || 0 },
+    });
+    if (count === 0) {
+        res.status(404).json({ error: "Event not found" });
+        return;
+    }
+    res.status(204).end();
+});
