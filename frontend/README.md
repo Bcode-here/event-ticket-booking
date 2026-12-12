@@ -1,4 +1,6 @@
-# React + TypeScript + Vite
+# bvent frontend
+
+React + TypeScript + Vite + Tailwind CSS. See the [main README](../README.md) for setup and run instructions.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
