@@ -32,7 +32,7 @@ export default function AuthPage({ onLogin }: { onLogin: (token: string) => void
         `flex-1 rounded-md py-2 ${active ? "bg-white font-semibold text-blue-800 shadow" : ""}`;
 
     return (
-        <main className="flex min-h-screen flex-col items-center justify-centerbg-gradient-to-br from-blue-50 via-white to-indigo-100 p-4">
+        <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-100 p-4">
             <h1 className="mb-6 text-3xl font-bold">🎟️ bvent</h1>
             <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex rounded-lg bg-slate-100 p-1">
