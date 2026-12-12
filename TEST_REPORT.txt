@@ -1,0 +1,71 @@
+﻿
+ RUN  v5.1.2 C:/Users/ADMIN/event-ticket-booking/backend
+      Coverage enabled with v8
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": SQLite database "test.db" at "file:./test.db"
+
+The database is already in sync with the Prisma schema.
+
+ ✓ tests/login.test.ts > POST /api/auth/login > returns a token for correct details 607ms
+ ✓ tests/login.test.ts > POST /api/auth/login > rejects a wrong password 519ms
+ ✓ tests/register.test.ts > POST /api/auth/register > rejects a request without an email 547ms
+ ✓ tests/register.test.ts > POST /api/auth/register > saves a user with a hashed password 1178ms
+ ✓ tests/register.test.ts > POST /api/auth/register > rejects a request without a password 17ms
+ ✓ tests/register.test.ts > POST /api/auth/register > rejects an email that is already registered 370ms
+ ✓ tests/booking.test.ts > booking tickets > records the booking and reduces seats 171ms
+ ✓ tests/booking.test.ts > booking tickets > rejects 0 tickets 42ms
+ ✓ tests/booking.test.ts > booking tickets > rejects 1.5 tickets 41ms
+ ✓ tests/booking.test.ts > booking tickets > rejects 11 tickets 41ms
+ ✓ tests/booking.test.ts > booking tickets > rejects a past event 42ms
+ ✓ tests/booking.test.ts > booking tickets > never oversells 62ms
+ ✓ tests/booking.test.ts > booking tickets > lets an admin add seats 47ms
+ ✓ tests/myBookings.test.ts > my bookings and cancellation > lists only my bookings 164ms
+ ✓ tests/myBookings.test.ts > my bookings and cancellation > cancels and returns the seats 68ms
+ ✓ tests/myBookings.test.ts > my bookings and cancellation > rejects another user 53ms
+ ✓ tests/myBookings.test.ts > my bookings and cancellation > rejects cancelling twice 71ms
+ ✓ tests/myBookings.test.ts > my bookings and cancellation > rejects cancelling after the event starts 66ms
+ ✓ tests/manage.test.ts > update and delete events > rejects a normal user 132ms
+ ✓ tests/manage.test.ts > update and delete events > lets an admin update 42ms
+ ✓ tests/manage.test.ts > update and delete events > rejects another event's code 43ms
+ ✓ tests/manage.test.ts > update and delete events > lets an admin delete 33ms
+ ✓ tests/manage.test.ts > update and delete events > returns 404 for a missing event 17ms
+ ✓ tests/search.test.ts > listing and searching events > requires login 95ms
+ ✓ tests/search.test.ts > listing and searching events > lists only upcoming events 34ms
+ ✓ tests/search.test.ts > listing and searching events > searches by name=jazz 28ms
+ ✓ tests/search.test.ts > listing and searching events > searches by venue=hall 23ms
+ ✓ tests/search.test.ts > listing and searching events > searches by category=theatre 24ms
+ ✓ tests/search.test.ts > listing and searching events > searches by from=2030-02-01&to=2030-02-01 23ms
+ ✓ tests/search.test.ts > listing and searching events > searches by maxPrice=600 21ms
+ ✓ tests/search.test.ts > listing and searching events > rejects an invalid price 20ms
+ ✓ tests/events.test.ts > POST /api/events > rejects a request without a token 146ms
+ ✓ tests/events.test.ts > POST /api/events > rejects a normal user 18ms
+ ✓ tests/events.test.ts > POST /api/events > lets an admin add an event 32ms
+ ✓ tests/events.test.ts > POST /api/events > rejects a duplicate event code 39ms
+ ✓ tests/events.test.ts > event validation > rejects { ticketPrice: -5 } 8ms
+ ✓ tests/events.test.ts > event validation > rejects { code: undefined } 7ms
+ ✓ tests/ticketCount.test.ts > ticket count > rejects zero tickets 5ms
+ ✓ tests/ticketCount.test.ts > ticket count > rejects a fraction of a ticket 0ms
+ ✓ tests/ticketCount.test.ts > ticket count > rejects more tickets than seats available 0ms
+
+ Test Files  8 passed (8)
+      Tests  40 passed (40)
+   Start at  15:55:40
+   Duration  38.25s (import 64%, tests 32%, worker 2%, transform 2%)
+
+    Isolate  8 workers spawned · ~481ms startup each (spawn + environment, per file)
+             at least ~3.37s faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|---------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+-----------------|---------|----------|---------|---------|---------------------
+All files        |   91.17 |    82.27 |     100 |   91.04 |                     
+ app.ts          |   93.22 |    81.08 |     100 |   93.22 | 80-81,84-85         
+ auth.ts         |     100 |      100 |     100 |     100 |                     
+ bookings.ts     |   86.44 |    79.41 |     100 |   85.96 | ...0-51,56-57,74-75 
+ db.ts           |     100 |      100 |     100 |     100 |                     
+ eventSchema.ts  |     100 |      100 |     100 |     100 |                     
+ searchEvents.ts |     100 |      100 |     100 |     100 |                     
+ ticketCount.ts  |     100 |      100 |     100 |     100 |                     
+-----------------|---------|----------|---------|---------|---------------------
